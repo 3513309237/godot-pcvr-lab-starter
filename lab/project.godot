@@ -1,0 +1,32 @@
+config_version=5
+
+[application]
+
+config/name="PCVR Lab Starter"
+config/version="1.0.0"
+run/main_scene="res://main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="PCVRLabStarter_v1"
+config/features=PackedStringArray("4.7", "Mobile")
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/size/window_width_override=1280
+window/size/window_height_override=800
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="mobile"
+anti_aliasing/quality/msaa_3d=1
+environment/defaults/default_clear_color=Color(0.033, 0.079, 0.137, 1)
+
+[xr]
+
+openxr/enabled=true
+openxr/reference_space=1
+openxr/default_action_map="res://openxr_action_map.tres"
+shaders/enabled=true

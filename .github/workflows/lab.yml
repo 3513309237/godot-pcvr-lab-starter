@@ -1,0 +1,84 @@
+name: Test and package PCVR lab
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.package.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install verified Godot editor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = 'Godot_v4.7.2-stable_win64.exe'
+          $dir = Join-Path $env:RUNNER_TEMP godot
+          curl.exe -fLsS --retry 3 --output editor.zip "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/$name.zip"
+          if ($LASTEXITCODE -or (Get-FileHash editor.zip).Hash -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') { throw 'Editor checksum failed' }
+          Expand-Archive editor.zip $dir
+          "GODOT_EXE=$dir\$name" >> $env:GITHUB_ENV
+      - name: Run headless tests without OpenXR
+        shell: pwsh
+        run: ./tools/lab.ps1 test
+      - name: Install Windows templates and check the unpacked release
+        id: package
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Select-String -LiteralPath lab/project.godot -Pattern '^config/version="(\d+\.\d+\.\d+)"$').Matches[0].Groups[1].Value
+          if (!$version -or ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version")) { throw 'Version must match project.godot' }
+          curl.exe -fLsS --retry 3 --output templates.tpz 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz'
+          if ($LASTEXITCODE -or (Get-FileHash templates.tpz).Hash -ne 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011') { throw 'Templates checksum failed' }
+          $dir = Join-Path $env:APPDATA 'Godot/export_templates/4.7.2.stable'
+          $null = New-Item -ItemType Directory -Force -Path $dir
+          $zip = [IO.Compression.ZipFile]::OpenRead("$pwd/templates.tpz")
+          try {
+            foreach ($entry in $zip.Entries) {
+              if ($entry.Name -in 'version.txt','windows_release_x86_64.exe','windows_release_x86_64_console.exe') {
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, "$dir/$($entry.Name)", $true)
+              }
+            }
+          } finally { $zip.Dispose() }
+          ./tools/lab.ps1 build
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: lab-windows
+          path: |
+            out/*/PCVR-Lab-*-Windows.zip
+            out/*/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    needs: validate
+    if: github.ref_type == 'tag' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lab-windows
+          path: release
+      - name: Publish the verified Windows package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.validate.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$(dirname "$(find release -name SHA256SUMS.txt -print -quit)")"
+          sha256sum -c SHA256SUMS.txt
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PCVR Lab $TAG" --notes "下载 Windows ZIP 并完整解压。Desktop.cmd 用于电脑，PICO.cmd 用于 PC 串流。开发请使用下方 Source code。此构建通过无头自动化与独立解压检查，头显舒适度需实机验证。" PCVR-Lab-*-Windows.zip SHA256SUMS.txt

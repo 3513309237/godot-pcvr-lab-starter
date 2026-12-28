@@ -1,0 +1,152 @@
+[gd_resource type="OpenXRActionMap" format=3]
+
+[sub_resource type="OpenXRAction" id="trigger"]
+resource_name = "trigger"
+localized_name = "trigger"
+action_type = 1
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRAction" id="grip"]
+resource_name = "grip"
+localized_name = "grip"
+action_type = 1
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRAction" id="aim_pose"]
+resource_name = "aim_pose"
+localized_name = "aim pose"
+action_type = 3
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRAction" id="grip_pose"]
+resource_name = "grip_pose"
+localized_name = "grip pose"
+action_type = 3
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRAction" id="default_pose"]
+resource_name = "default_pose"
+localized_name = "default pose"
+action_type = 3
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRAction" id="haptic"]
+resource_name = "haptic"
+localized_name = "Haptic feedback"
+action_type = 4
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRIPBinding" id="buzzleft"]
+action = SubResource("haptic")
+binding_path = "/user/hand/left/output/haptic"
+
+[sub_resource type="OpenXRIPBinding" id="buzzright"]
+action = SubResource("haptic")
+binding_path = "/user/hand/right/output/haptic"
+
+[sub_resource type="OpenXRAction" id="stick"]
+resource_name = "stick"
+localized_name = "stick"
+action_type = 2
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRIPBinding" id="stickleft"]
+action = SubResource("stick")
+binding_path = "/user/hand/left/input/thumbstick"
+
+[sub_resource type="OpenXRIPBinding" id="stickright"]
+action = SubResource("stick")
+binding_path = "/user/hand/right/input/thumbstick"
+
+[sub_resource type="OpenXRAction" id="primary"]
+resource_name = "primary"
+localized_name = "primary"
+action_type = 0
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRIPBinding" id="primaryleft"]
+action = SubResource("primary")
+binding_path = "/user/hand/left/input/x/click"
+
+[sub_resource type="OpenXRIPBinding" id="primaryright"]
+action = SubResource("primary")
+binding_path = "/user/hand/right/input/a/click"
+
+[sub_resource type="OpenXRAction" id="secondary"]
+resource_name = "secondary"
+localized_name = "secondary"
+action_type = 0
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRIPBinding" id="secondaryleft"]
+action = SubResource("secondary")
+binding_path = "/user/hand/left/input/y/click"
+
+[sub_resource type="OpenXRIPBinding" id="secondaryright"]
+action = SubResource("secondary")
+binding_path = "/user/hand/right/input/b/click"
+
+[sub_resource type="OpenXRActionSet" id="lab"]
+resource_name = "lab"
+localized_name = "Lab controls"
+actions = [SubResource("trigger"), SubResource("grip"), SubResource("aim_pose"), SubResource("grip_pose"), SubResource("default_pose"), SubResource("haptic"), SubResource("stick"), SubResource("primary"), SubResource("secondary")]
+
+[sub_resource type="OpenXRIPBinding" id="triggerleft"]
+action = SubResource("trigger")
+binding_path = "/user/hand/left/input/trigger/value"
+
+[sub_resource type="OpenXRIPBinding" id="triggerright"]
+action = SubResource("trigger")
+binding_path = "/user/hand/right/input/trigger/value"
+
+[sub_resource type="OpenXRIPBinding" id="gripleft"]
+action = SubResource("grip")
+binding_path = "/user/hand/left/input/squeeze/value"
+
+[sub_resource type="OpenXRIPBinding" id="gripright"]
+action = SubResource("grip")
+binding_path = "/user/hand/right/input/squeeze/value"
+
+[sub_resource type="OpenXRIPBinding" id="aim_poseleft"]
+action = SubResource("aim_pose")
+binding_path = "/user/hand/left/input/aim/pose"
+
+[sub_resource type="OpenXRIPBinding" id="aim_poseright"]
+action = SubResource("aim_pose")
+binding_path = "/user/hand/right/input/aim/pose"
+
+[sub_resource type="OpenXRIPBinding" id="grip_poseleft"]
+action = SubResource("grip_pose")
+binding_path = "/user/hand/left/input/grip/pose"
+
+[sub_resource type="OpenXRIPBinding" id="grip_poseright"]
+action = SubResource("grip_pose")
+binding_path = "/user/hand/right/input/grip/pose"
+
+[sub_resource type="OpenXRIPBinding" id="default_poseleft"]
+action = SubResource("default_pose")
+binding_path = "/user/hand/left/input/aim/pose"
+
+[sub_resource type="OpenXRIPBinding" id="default_poseright"]
+action = SubResource("default_pose")
+binding_path = "/user/hand/right/input/aim/pose"
+
+[sub_resource type="OpenXRInteractionProfile" id="ultra"]
+interaction_profile_path = "/interaction_profiles/bytedance/pico4s_controller"
+bindings = [SubResource("triggerleft"), SubResource("triggerright"), SubResource("gripleft"), SubResource("gripright"), SubResource("aim_poseleft"), SubResource("aim_poseright"), SubResource("grip_poseleft"), SubResource("grip_poseright"), SubResource("default_poseleft"), SubResource("default_poseright"), SubResource("buzzleft"), SubResource("buzzright"), SubResource("stickleft"), SubResource("stickright"), SubResource("primaryleft"), SubResource("primaryright"), SubResource("secondaryleft"), SubResource("secondaryright")]
+
+[sub_resource type="OpenXRInteractionProfile" id="pico"]
+interaction_profile_path = "/interaction_profiles/bytedance/pico4_controller"
+bindings = [SubResource("triggerleft"), SubResource("triggerright"), SubResource("gripleft"), SubResource("gripright"), SubResource("aim_poseleft"), SubResource("aim_poseright"), SubResource("grip_poseleft"), SubResource("grip_poseright"), SubResource("default_poseleft"), SubResource("default_poseright"), SubResource("buzzleft"), SubResource("buzzright"), SubResource("stickleft"), SubResource("stickright"), SubResource("primaryleft"), SubResource("primaryright"), SubResource("secondaryleft"), SubResource("secondaryright")]
+
+[sub_resource type="OpenXRInteractionProfile" id="touch"]
+interaction_profile_path = "/interaction_profiles/oculus/touch_controller"
+bindings = [SubResource("triggerleft"), SubResource("triggerright"), SubResource("gripleft"), SubResource("gripright"), SubResource("aim_poseleft"), SubResource("aim_poseright"), SubResource("grip_poseleft"), SubResource("grip_poseright"), SubResource("default_poseleft"), SubResource("default_poseright"), SubResource("buzzleft"), SubResource("buzzright"), SubResource("stickleft"), SubResource("stickright"), SubResource("primaryleft"), SubResource("primaryright"), SubResource("secondaryleft"), SubResource("secondaryright")]
+
+[sub_resource type="OpenXRInteractionProfile" id="index"]
+interaction_profile_path = "/interaction_profiles/valve/index_controller"
+bindings = [SubResource("triggerleft"), SubResource("triggerright"), SubResource("gripleft"), SubResource("gripright"), SubResource("aim_poseleft"), SubResource("aim_poseright"), SubResource("grip_poseleft"), SubResource("grip_poseright"), SubResource("default_poseleft"), SubResource("default_poseright"), SubResource("buzzleft"), SubResource("buzzright"), SubResource("stickleft"), SubResource("stickright")]
+
+[resource]
+action_sets = [SubResource("lab")]
+interaction_profiles = [SubResource("ultra"), SubResource("pico"), SubResource("touch"), SubResource("index")]
